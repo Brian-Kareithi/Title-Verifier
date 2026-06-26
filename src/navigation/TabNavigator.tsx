@@ -1,22 +1,24 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { useTheme } from "../contexts/ThemeContext";
 import HomeScreen from "../screens/app/HomeScreen";
 import ChatScreen from "../screens/app/ChatScreen";
 import DashboardScreen from "../screens/app/DashboardScreen";
 import ProfileScreen from "../screens/app/ProfileScreen";
-import { TabParamList } from "../types";
 
 const Tab = createBottomTabNavigator();
 
 export default function TabNavigator() {
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator id={undefined as any}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#0C2340",
-        tabBarInactiveTintColor: "#999",
-        tabBarStyle: { paddingBottom: 8, paddingTop: 8, height: 60 },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.subtext,
+        tabBarStyle: { paddingBottom: 8, paddingTop: 8, height: 60, backgroundColor: colors.tabBar, borderTopColor: colors.border },
         tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
       }}
     >

@@ -1,17 +1,20 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { ENV } from "./env";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBBgwBpkNCbTkUwBGraHThGIjDuz2m9XS8",
-  authDomain: "title-verifier-84cf3.firebaseapp.com",
-  projectId: "title-verifier-84cf3",
-  storageBucket: "title-verifier-84cf3.appspot.com",
-  messagingSenderId: "90759920296",
-  appId: "1:90759920296:web:234688bc70492c86c5e09d",
-  measurementId: "G-0QCEWHZYYG",
+  apiKey: ENV.firebaseApiKey,
+  authDomain: ENV.firebaseAuthDomain,
+  projectId: ENV.firebaseProjectId,
+  storageBucket: ENV.firebaseStorageBucket,
+  messagingSenderId: ENV.firebaseMessagingSenderId,
+  appId: ENV.firebaseAppId,
+  measurementId: ENV.firebaseMeasurementId,
 };
 
 const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
+
 export const db = getFirestore(app);
