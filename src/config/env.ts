@@ -9,4 +9,5 @@ export const ENV = {
   firebaseAppId: Constants.expoConfig?.extra?.firebaseAppId ?? "",
   firebaseMeasurementId: Constants.expoConfig?.extra?.firebaseMeasurementId ?? "",
   googleAiKey: Constants.expoConfig?.extra?.googleAiKey ?? "",
+  xaiApiKey: Constants.expoConfig?.extra?.xaiApiKey ?? "",
 };

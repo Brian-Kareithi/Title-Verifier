@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from "react";
 import { View, Text, ScrollView, Modal, TouchableOpacity, StyleSheet } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
-import { searchProjects } from "../../services/db";
-import { Project } from "../../types";
+import { getProjects } from "../../services/db";
+import { checkSimilarity } from "../../services/xai";
 import { useTheme } from "../../contexts/ThemeContext";
 import Input from "../../components/Input";
 import Button from "../../components/Button";
@@ -11,17 +11,32 @@ import ProjectCard from "../../components/ProjectCard";
 export default function HomeScreen() {
   const { colors } = useTheme();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<(Project & { similarity: number })[]>([]);
+  const [results, setResults] = useState<{ id: string; title: string; student: string; year: number; department: string; similarity: number }[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
-  const [infoProject, setInfoProject] = useState<Project | null>(null);
+  const [infoProject, setInfoProject] = useState<any>(null);
 
   const handleSearch = async () => {
     if (!query.trim()) return;
     setLoading(true);
     setSearched(true);
-    const res = await searchProjects(query);
-    setResults(res.map((p) => ({ ...p, similarity: Math.min(1, Math.random() * 0.3 + 0.2) })));
+
+    const projects = await getProjects();
+    const existing = projects.map((p) => p.title);
+
+    try {
+      const matches = await checkSimilarity(query, existing);
+      const scored = projects
+        .filter((p) => matches.some((m: any) => m.title === p.title))
+        .map((p) => ({
+          ...p,
+          similarity: matches.find((m: any) => m.title === p.title)?.similarity ?? 0,
+        }))
+        .sort((a, b) => b.similarity - a.similarity);
+      setResults(scored);
+    } catch {
+      setResults([]);
+    }
     setLoading(false);
   };
 
@@ -55,7 +70,7 @@ export default function HomeScreen() {
         <View style={s.modalOverlay}>
           <View style={s.modalContent}>
             <Text style={s.modalTitle}>Project Info</Text>
-            <Text style={s.modalText}>This project was flagged as similar based on keyword and structure analysis.</Text>
+            <Text style={s.modalText}>This project was flagged as similar based on AI analysis.</Text>
             {infoProject && <Text style={s.modalText}>Consider revising your title if similarity exceeds 70%.</Text>}
             <TouchableOpacity onPress={() => setInfoProject(null)}>
               <Text style={s.modalClose}>Close</Text>

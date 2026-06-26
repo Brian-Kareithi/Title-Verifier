@@ -1,27 +1,16 @@
 import React, { useState, useMemo } from "react";
 import { View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, StyleSheet, ActivityIndicator } from "react-native";
-import { getSuggestion } from "../../services/db";
 import { useTheme } from "../../contexts/ThemeContext";
-import { SUGGESTIONS } from "../../constants/seed";
+import { getProjectAdvice } from "../../services/xai";
 
 type Message = { from: "user" | "bot"; text: string };
 
-const suggest = (title: string) => {
-  const match = SUGGESTIONS.find((s) => s.title.toLowerCase() === title.trim().toLowerCase());
-  if (match) {
-    return `**${match.title}**\n\nStrengths: ${match.strengths}\nWeaknesses: ${match.weaknesses}\nSuggestions: ${match.suggestions}\nTech: ${match.tech}`;
-  }
-  return null;
-};
-
-const fallback = (title: string) =>
-  `"${title}" has potential!\n\nEnhancements:\n- User authentication\n- Responsive design\n- Analytics dashboard\n\nTech: MERN stack, Firebase`;
-
 export default function ChatScreen() {
   const { colors } = useTheme();
-  const [messages, setMessages] = useState<Message[]>([{ from: "bot", text: "Enter a project title and I'll help refine it." }]);
+  const [messages, setMessages] = useState<Message[]>([{ from: "bot", text: "Enter a project title and I'll help refine it using AI." }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
     const q = input.trim();
@@ -29,28 +18,12 @@ export default function ChatScreen() {
     setMessages((prev) => [...prev, { from: "user", text: q }]);
     setLoading(true);
 
-    const local = suggest(q);
-    if (local) {
-      setMessages((prev) => [...prev, { from: "bot", text: local }]);
-      setLoading(false);
-      return;
+    try {
+      const reply = await getProjectAdvice(q);
+      setMessages((prev) => [...prev, { from: "bot", text: reply || "No advice available." }]);
+    } catch {
+      setMessages((prev) => [...prev, { from: "bot", text: "Couldn't reach AI. Please try again." }]);
     }
-
-    const fromDb = await getSuggestion(q);
-    if (fromDb) {
-      const text = [
-        `**${fromDb.title}**`,
-        `\nStrengths: ${fromDb.strengths}`,
-        `Weaknesses: ${fromDb.weaknesses}`,
-        `Suggestions: ${fromDb.suggestions}`,
-        `Tech: ${fromDb.tech}`,
-      ].join("\n");
-      setMessages((prev) => [...prev, { from: "bot", text }]);
-      setLoading(false);
-      return;
-    }
-
-    setMessages((prev) => [...prev, { from: "bot", text: fallback(q) }]);
     setLoading(false);
   };
 
@@ -73,7 +46,7 @@ export default function ChatScreen() {
         {loading && (
           <View style={s.loadingRow}>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={s.loadingText}>Analyzing...</Text>
+            <Text style={s.loadingText}>Asking AI...</Text>
           </View>
         )}
       </View>

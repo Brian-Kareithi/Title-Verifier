@@ -37,6 +37,7 @@ module.exports = {
       firebaseAppId: process.env.FIREBASE_APP_ID,
       firebaseMeasurementId: process.env.FIREBASE_MEASUREMENT_ID,
       googleAiKey: process.env.GOOGLE_AI_KEY,
+      xaiApiKey: process.env.XAI_API_KEY,
     },
   },
 };
