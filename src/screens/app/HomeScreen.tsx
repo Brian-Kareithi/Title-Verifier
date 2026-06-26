@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { View, Text, ScrollView, Modal, TouchableOpacity, StyleSheet } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
-import { searchProjects, seedFirestoreIfEmpty } from "../../services/db";
+import { searchProjects } from "../../services/db";
 import { Project } from "../../types";
 import { useTheme } from "../../contexts/ThemeContext";
 import Input from "../../components/Input";
@@ -15,8 +15,6 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [infoProject, setInfoProject] = useState<Project | null>(null);
-
-  useEffect(() => { seedFirestoreIfEmpty(); }, []);
 
   const handleSearch = async () => {
     if (!query.trim()) return;

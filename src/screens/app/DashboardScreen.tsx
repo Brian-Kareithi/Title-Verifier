@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
-import { getProjects, seedFirestoreIfEmpty } from "../../services/db";
+import { getProjects } from "../../services/db";
 import { useTheme } from "../../contexts/ThemeContext";
 
 export default function DashboardScreen() {
@@ -10,8 +10,7 @@ export default function DashboardScreen() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    seedFirestoreIfEmpty().then(async () => {
-      const projects = await getProjects();
+    getProjects().then((projects) => {
       setTotal(projects.length);
       const deps: Record<string, number> = {};
       projects.forEach((p: any) => { deps[p.department] = (deps[p.department] || 0) + 1; });

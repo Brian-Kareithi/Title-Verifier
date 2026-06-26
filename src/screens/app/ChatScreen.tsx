@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, StyleSheet, ActivityIndicator, Alert } from "react-native";
-import { getSuggestion, seedFirestoreIfEmpty } from "../../services/db";
+import React, { useState, useMemo } from "react";
+import { View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, StyleSheet, ActivityIndicator } from "react-native";
+import { getSuggestion } from "../../services/db";
 import { useTheme } from "../../contexts/ThemeContext";
 import { SUGGESTIONS } from "../../constants/seed";
 
@@ -22,12 +22,6 @@ export default function ChatScreen() {
   const [messages, setMessages] = useState<Message[]>([{ from: "bot", text: "Enter a project title and I'll help refine it." }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const seeded = useRef(false);
-
-  useEffect(() => {
-    if (!seeded.current) { seeded.current = true; seedFirestoreIfEmpty(); }
-  }, []);
-
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
     const q = input.trim();
